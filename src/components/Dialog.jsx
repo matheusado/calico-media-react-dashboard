@@ -17,13 +17,40 @@ export default function Dialog({ title, onClose, children, footer }) {
   }, [onClose])
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement
     const first = panelRef.current && panelRef.current.querySelector('input, select, button')
     if (first) first.focus()
+    return () => {
+      restoreFocus(previouslyFocused)
+    }
   }, [])
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}>
+    <div
+      className="dialog-backdrop"
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget) return
+        // Otherwise the backdrop press moves focus to the page after restore.
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <div
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        ref={panelRef}
+        onMouseDown={(event) => {
+          const node = event.target
+          const element = node instanceof Element ? node : node && node.parentElement
+          const button = element && element.closest && element.closest('button')
+          if (!button || !panelRef.current || !panelRef.current.contains(button)) return
+          // Keep focus off Cancel and Save. Focusing them, then removing or
+          // disabling them, drops focus on the body.
+          event.preventDefault()
+        }}
+      >
         <div className="dialog__head">
           <h3 className="dialog__title">{title}</h3>
           <button type="button" className="dialog__close" onClick={onClose} aria-label="Close">
@@ -35,4 +62,10 @@ export default function Dialog({ title, onClose, children, footer }) {
       </div>
     </div>
   )
+}
+
+function restoreFocus(element) {
+  if (!element || element === document.body || typeof element.focus !== 'function') return
+  if (!element.isConnected) return
+  element.focus()
 }
