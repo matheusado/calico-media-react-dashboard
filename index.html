@@ -5,9 +5,299 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Calico</title>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --border: #e3e6ea;
+        --text: #1b1f24;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --sidebar-bg: #15192b;
+        --sidebar-text: #c7cbe0;
+        --sidebar-active: #ffffff;
+        --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      html,
+      body,
+      #root {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #boot,
+      #boot * {
+        box-sizing: border-box;
+      }
+
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        min-height: 100vh;
+        margin: 0;
+        pointer-events: none;
+      }
+
+      #boot h1 {
+        margin: 0;
+        font-weight: 600;
+      }
+
+      #boot .shell__main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--bg);
+      }
+
+      #boot .sidebar {
+        display: flex;
+        flex-direction: column;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        padding: 16px 12px;
+        height: 100vh;
+      }
+
+      #boot .sidebar__brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px 20px;
+      }
+
+      #boot .sidebar__logo {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 700;
+      }
+
+      #boot .sidebar__name {
+        color: #fff;
+        font-weight: 600;
+        font-size: 15px;
+      }
+
+      #boot .sidebar__nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      #boot .sidebar__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 10px;
+        border-radius: 6px;
+        color: inherit;
+        text-align: left;
+      }
+
+      #boot .sidebar__item.is-active {
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--sidebar-active);
+      }
+
+      #boot .sidebar__icon svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      #boot .sidebar__footer {
+        margin-top: auto;
+      }
+
+      #boot .sidebar__collapse {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        color: inherit;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      #boot .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 60px;
+        padding: 0 28px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      #boot .topbar__title {
+        font-size: 17px;
+      }
+
+      #boot .topbar__right,
+      #boot .topbar__user,
+      #boot .switcher__button {
+        display: flex;
+        align-items: center;
+      }
+
+      #boot .topbar__right {
+        gap: 20px;
+      }
+
+      #boot .topbar__user {
+        gap: 8px;
+      }
+
+      #boot .topbar__user-name {
+        font-weight: 500;
+      }
+
+      #boot .switcher__button {
+        gap: 8px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+
+      #boot .switcher__label,
+      #boot .switcher__chevron {
+        color: var(--muted);
+      }
+
+      #boot .switcher__label {
+        font-size: 12px;
+      }
+
+      #boot .avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #dbe3f0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      #boot .content {
+        flex: 1;
+      }
+
+      @media (max-width: 900px) {
+        #boot {
+          grid-template-columns: 64px 1fr;
+        }
+
+        #boot .sidebar__label,
+        #boot .sidebar__name {
+          display: none;
+        }
+      }
+
+      body:has(#root .shell) #boot {
+        display: none;
+      }
+    </style>
   </head>
   <body>
+    <div id="boot" class="shell" inert aria-hidden="true">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <span class="sidebar__logo">C</span>
+          <span class="sidebar__name">Calico</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Main">
+          <div class="sidebar__item" data-key="overview" data-label="Overview">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20">
+                <rect x="3" y="3" width="6" height="6" rx="1.5" />
+                <rect x="11" y="3" width="6" height="6" rx="1.5" />
+                <rect x="3" y="11" width="6" height="6" rx="1.5" />
+                <rect x="11" y="11" width="6" height="6" rx="1.5" />
+              </svg>
+            </span>
+            <span class="sidebar__label">Overview</span>
+          </div>
+          <div class="sidebar__item" data-key="customers" data-label="Customers">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20">
+                <circle cx="10" cy="7" r="3.2" />
+                <path d="M4 17c0-3 2.7-5 6-5s6 2 6 5" />
+              </svg>
+            </span>
+            <span class="sidebar__label">Customers</span>
+          </div>
+          <div class="sidebar__item" data-key="activity" data-label="Activity">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20">
+                <path d="M2.5 10h3l2-5 3 10 2-7 1.5 2h3.5" />
+              </svg>
+            </span>
+            <span class="sidebar__label">Activity</span>
+          </div>
+        </nav>
+        <div class="sidebar__footer">
+          <div class="sidebar__collapse">« Collapse</div>
+        </div>
+      </aside>
+      <div class="shell__main">
+        <header class="topbar">
+          <h1 class="topbar__title" data-boot-title>Overview</h1>
+          <div class="topbar__right">
+            <div class="switcher">
+              <div class="switcher__button">
+                <span class="switcher__label">Account</span>
+                <span class="switcher__chevron" aria-hidden="true">▾</span>
+              </div>
+            </div>
+            <div class="topbar__user">
+              <span class="avatar">…</span>
+              <span class="topbar__user-name">Loading</span>
+            </div>
+          </div>
+        </header>
+        <main class="content"></main>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var path = location.pathname.replace(/\/$/, '') || '/'
+        var key = path === '/customers' ? 'customers' : path === '/activity' ? 'activity' : 'overview'
+        var boot = document.getElementById('boot')
+        var item = boot.querySelector('[data-key="' + key + '"]')
+        if (item) item.classList.add('is-active')
+        var title = boot.querySelector('[data-boot-title]')
+        if (title && item) title.textContent = item.getAttribute('data-label')
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
