@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import _ from 'lodash'
 import Badge from '../components/Badge'
@@ -6,7 +6,6 @@ import PageHeader from '../components/PageHeader'
 import EmptyState from '../components/EmptyState'
 import { TableSkeleton } from '../components/Skeleton'
 import PlanEditorDialog from './PlanEditorDialog'
-import { loadCustomers, readCustomers, updateCustomer } from '../customerCache'
 import { comparePlans, formatDate, formatNumber } from '../utils/format'
 
 const STATUS_FILTERS = ['all', 'active', 'trialing', 'past_due', 'churned']
@@ -19,22 +18,8 @@ const SORTERS = {
   createdAt: (a, b) => (a.createdAt < b.createdAt ? 1 : -1),
 }
 
-function isCustomerRecord(value) {
-  return Boolean(
-    value &&
-    typeof value === 'object' &&
-    typeof value.id === 'number' &&
-    typeof value.plan === 'string' &&
-    typeof value.seats === 'number' &&
-    typeof value.company === 'string'
-  )
-}
-
 export default function CustomersPage() {
-  const { api, account } = useOutletContext()
-  const accountRef = useRef(account)
-  accountRef.current = account
-  const [loadedAccount, setLoadedAccount] = useState(account)
+  const { api } = useOutletContext()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -42,49 +27,28 @@ export default function CustomersPage() {
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
 
-  // Apply the new account before paint so the previous list cannot flash.
-  // Filters and sort stay as they are.
-  if (loadedAccount !== account) {
-    const cached = readCustomers(account)
-    setLoadedAccount(account)
-    setRows(cached || [])
-    setLoading(!cached)
+  async function load() {
+    setLoading(true)
     setError(null)
-    setEditing(null)
+    try {
+      const data = await api.get('/api/customers')
+      setRows(data)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
-    const cached = readCustomers(account)
-    if (cached) {
-      setRows(cached)
-      setError(null)
-      setLoading(false)
-      return undefined
-    }
+    load()
+  }, [api])
 
-    let cancelled = false
-    setLoading(true)
-    setError(null)
-    loadCustomers(account, () => api.get('/api/customers')).then((next) => {
-      if (cancelled || accountRef.current !== account) return
-      setRows(next)
-      setLoading(false)
-    }).catch((err) => {
-      if (cancelled || accountRef.current !== account) return
-      setError(err.message)
-      setLoading(false)
-    })
-    return () => {
-      cancelled = true
+  function handleClose(updated) {
+    if (updated && typeof updated.id === 'number') {
+      setRows((current) => current.map((row) => (row.id === updated.id ? updated : row)))
     }
-  }, [api, account])
-
-  function completeEdit(originAccount, updated) {
-    if (isCustomerRecord(updated)) {
-      const next = updateCustomer(originAccount, updated)
-      if (originAccount === accountRef.current && next) setRows(next)
-    }
-    if (originAccount === accountRef.current) setEditing(null)
+    setEditing(null)
   }
 
   const visible = rows
@@ -160,13 +124,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && (
-        <PlanEditorDialog
-          customer={editing}
-          api={api}
-          onClose={(updated) => completeEdit(account, updated)}
-        />
-      )}
+      {editing && <PlanEditorDialog customer={editing} api={api} onClose={handleClose} />}
     </div>
   )
 }
