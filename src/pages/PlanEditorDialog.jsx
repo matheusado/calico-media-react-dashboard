@@ -24,21 +24,25 @@ export default function PlanEditorDialog({ customer, api, onClose }) {
     setSaving(true)
     setError(null)
     try {
-      await api.patch(`/api/customers/${customer.id}`, { plan, seats: seatsNumber })
-      onClose()
+      const updated = await api.patch(`/api/customers/${customer.id}`, { plan, seats: seatsNumber })
+      onClose(updated)
     } catch (err) {
       setError(err.message)
       setSaving(false)
     }
   }
 
+  function dismiss() {
+    onClose()
+  }
+
   return (
     <Dialog
       title={`Edit plan for ${customer.company}`}
-      onClose={onClose}
+      onClose={dismiss}
       footer={
         <>
-          <button type="button" className="btn btn--ghost" onClick={onClose} disabled={saving}>
+          <button type="button" className="btn btn--ghost" onClick={dismiss} disabled={saving}>
             Cancel
           </button>
           <button type="submit" form="plan-editor" className="btn btn--primary" disabled={!valid || saving}>
